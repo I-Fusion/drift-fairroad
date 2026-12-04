@@ -2,32 +2,87 @@
 
 Federated Learning system for **time series** (GPS/IMU), **classification** (e.g. attack vs normal from packet sequences), and **payload/CAE** (image denoising) — with configurable aggregation and evaluation for cyber anomaly detection.
 
-**Convention: run all commands from the project root directory** (the folder that contains `fl-time-series/`, `fl-payload/`, `data/`, and `docker/`). Paths in examples are relative to project root.
+This tree also includes **ACFL** (Adversarially-Conditioned Federated Learning): a poisoning-resilient aggregation path and spoofing-detection layer on top of the packet FL stack. See **[`README_ACFL.md`](README_ACFL.md)** for install, manuscript reproduction, Mission Planner demos, and the ACFL Docker compose stack.
+
+**Convention: run all commands from the project root directory** (the folder that contains `fl-time-series/`, `fl-payload/`, `data/`, `acfl/`, and `docker/`). Paths in examples are relative to project root.
 
 **Requirements:** Python **3.10** (used in Docker and recommended for local runs).
+
+Until the ACFL PR is merged into `v2`, clone with **`-b acfl-deliverable`**:
+
+```bash
+# Linux / macOS
+git clone -b acfl-deliverable https://github.com/I-Fusion/drift-fairroad.git
+cd drift-fairroad
+```
+
+```powershell
+# Windows PowerShell
+git clone -b acfl-deliverable https://github.com/I-Fusion/drift-fairroad.git
+cd drift-fairroad
+```
 
 ---
 
 ## 🚀 Quick Start
 
+**Linux / macOS** (from project root):
+
 ```bash
-# From project root:
-
-# 1. Set up virtual environment (recommended)
-python -m venv fl_env
-source fl_env/bin/activate  # On Windows: fl_env\Scripts\activate
-
-# 2. Install dependencies
+python3 -m venv fl_env
+source fl_env/bin/activate
 pip install -r requirements.txt
 
-# 3. Place data in data/ (e.g. data/train/packets or data/train/gps-imu)
-
-# 4. Run timeseries FL (classification or regression)
-#    See fl-time-series/README.md; example for GPS/IMU regression:
-python fl-time-series/run_fl_system_time_series.py --data-dir data/train/gps-imu --config config_regression --learning-mode regression
+# Place data in data/ (e.g. data/train/packets or data/train/gps-imu)
+python fl-time-series/run_fl_system_time_series.py \
+  --data-dir data/train/gps-imu \
+  --config config_regression \
+  --learning-mode regression
 ```
 
+**Windows (PowerShell)** (from project root):
+
+```powershell
+python -m venv fl_env
+fl_env\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# Place data in data/ (e.g. data/train/packets or data/train/gps-imu)
+python fl-time-series/run_fl_system_time_series.py `
+  --data-dir data/train/gps-imu `
+  --config config_regression `
+  --learning-mode regression
+```
+
+If PowerShell blocks activation: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
 For packet classification, use `--config config_classification --learning-mode classification` and a packet data dir. See **fl-time-series/README.md** for full options.
+
+For **ACFL** (TinyPacketCNN + Layers 1–3):
+
+**Linux / macOS**
+
+```bash
+pip install -r requirements-acfl.txt
+python run_acfl_system.py \
+  --data-dir data/train/packets \
+  --config config_classification_drone \
+  --learning-mode classification \
+  --num-clients 3 --min-clients 2 --max-fl-rounds 12
+```
+
+**Windows (PowerShell)**
+
+```powershell
+pip install -r requirements-acfl.txt
+python run_acfl_system.py `
+  --data-dir data/train/packets `
+  --config config_classification_drone `
+  --learning-mode classification `
+  --num-clients 3 --min-clients 2 --max-fl-rounds 12
+```
+
+Full ACFL docs: **[`README_ACFL.md`](README_ACFL.md)**.
 
 
 ## Project Structure
@@ -38,6 +93,13 @@ All commands below are run from **project root** (`drift-fairroad/`).
 drift-fairroad/
 ├── data/                      # CSV files and payload images
 ├── requirements.txt
+├── requirements-acfl.txt      # Extra deps for ACFL / tests
+├── README_ACFL.md             # ACFL defense, repro, demos, Docker
+├── run_acfl_system.py         # ACFL end-to-end FL runner
+│
+├── acfl/                      # ACFL Layers 1–3 + robust baselines
+├── benchmarks/                # Journal / ablation harnesses (run_drone_*.py)
+├── scripts/                   # SITL collection, eval helpers, MP demos
 │
 ├── fl-payload/                # CAE (Convolutional Autoencoder) FL
 │   ├── config.py
@@ -51,9 +113,10 @@ drift-fairroad/
 ├── fl-time-series/            # Classification & regression FL (packet / GPS–IMU)
 │   ├── run_fl_system_time_series.py
 │   ├── fl_server_time_series.py, fl_client_time_series.py
-│   ├── config_classification.py, config_regression.py
+│   ├── config_classification.py, config_classification_drone.py
+│   ├── config_regression.py
 │   ├── data_preprocessing_time_series.py, aggregation.py
-│   ├── models/                # Timeseries model (lstm_model.py)
+│   ├── models/                # lstm_model.py, tiny_packet_cnn.py
 │   ├── checkpoints/           # Created by FL runs
 │   ├── plots/                 # Loss plots from FL runs
 │   ├── evaluation_results/    # From evaluate_fl_system.py
@@ -62,8 +125,9 @@ drift-fairroad/
 │   └── README.md
 │
 └── docker/
-    ├── Dockerfile, Dockerfile.cae
-    ├── docker-compose.yml, docker-compose.cae.yml
+    ├── Dockerfile, Dockerfile.cae, Dockerfile.acfl
+    ├── docker-compose.yml, docker-compose.cae.yml, docker-compose.acfl.yml
+    ├── entrypoint_acfl.sh
     └── DOCKER.md
 ```
 ---
@@ -73,59 +137,129 @@ drift-fairroad/
 
 ### Method 1: With Virtual Environment (Recommended)
 
+**Linux / macOS**
+
 ```bash
-# Create virtual environment 
-python -m venv fl_env
-
-# Activate virtual environment
-# On macOS/Linux:
+python3 -m venv fl_env
 source fl_env/bin/activate
-# On Windows:
-fl_env\Scripts\activate
-
-# Install dependencies
 pip install -r requirements.txt
+pip install -r requirements-acfl.txt   # optional — ACFL + unit tests
+deactivate
+```
 
-# When done, deactivate
+**Windows (PowerShell)**
+
+```powershell
+python -m venv fl_env
+fl_env\Scripts\Activate.ps1
+pip install -r requirements.txt
+pip install -r requirements-acfl.txt   # optional — ACFL + unit tests
 deactivate
 ```
 
 ### Method 2: Global Installation
 
 ```bash
-# Install dependencies globally
+# Linux / macOS
 pip install -r requirements.txt
+# or: pip install torch numpy aiohttp pandas requests matplotlib
+```
 
-# Or manually
-pip install torch numpy aiohttp pandas requests matplotlib
+```powershell
+# Windows PowerShell
+pip install -r requirements.txt
+# or: pip install torch numpy aiohttp pandas requests matplotlib
 ```
 
 ### Docker (optional)
 
-All Docker files are in **`docker/`**. Run from the **project root**:
+All Docker files are in **`docker/`**. Run from the **project root** (Docker Desktop on Windows is fine):
+
+**Linux / macOS**
 
 ```bash
-# Timeseries FL
-docker-compose -f docker/docker-compose.yml up --build
-
-# CAE FL (image denoising)
-docker-compose -f docker/docker-compose.cae.yml up --build
+docker compose -f docker/docker-compose.yml up --build
+docker compose -f docker/docker-compose.cae.yml up --build
+docker compose -f docker/docker-compose.acfl.yml up --build
 ```
 
-See **`docker/DOCKER.md`** for details (build context, volumes, troubleshooting).
+**Windows (PowerShell)**
+
+```powershell
+docker compose -f docker/docker-compose.yml up --build
+docker compose -f docker/docker-compose.cae.yml up --build
+docker compose -f docker/docker-compose.acfl.yml up --build
+```
+
+See **`docker/DOCKER.md`** for details (build context, volumes, troubleshooting). ACFL-specific compose options and attack env vars are also summarized in **[`README_ACFL.md`](README_ACFL.md)**.
+
+
+## ACFL (poisoning-resilient FL)
+
+**ACFL** adds three defense layers on the packet FL path: counterfactual update validation (L1), trust-weighted aggregation (L2), and spoofing detection (L3). The drone profile uses **TinyPacketCNN** via `config_classification_drone`.
+
+| Piece | Role |
+|-------|------|
+| `acfl/` | Defense package |
+| `run_acfl_system.py` | Launch ACFL server + clients |
+| `benchmarks/` | Manuscript journal / ablation harnesses |
+| `docker/docker-compose.acfl.yml` | Containerized 3-client demo |
+
+**Linux / macOS**
+
+```bash
+# Benign drone-profile run
+python run_acfl_system.py \
+  --data-dir data/train/packets \
+  --config config_classification_drone \
+  --learning-mode classification \
+  --num-clients 3 --min-clients 2 --max-fl-rounds 12
+
+# With a malicious client (Byzantine)
+python run_acfl_system.py \
+  --data-dir data/train/packets \
+  --config config_classification_drone \
+  --learning-mode classification \
+  --malicious-clients client_2 --attack-type byzantine
+```
+
+**Windows (PowerShell)**
+
+```powershell
+python run_acfl_system.py `
+  --data-dir data/train/packets `
+  --config config_classification_drone `
+  --learning-mode classification `
+  --num-clients 3 --min-clients 2 --max-fl-rounds 12
+
+python run_acfl_system.py `
+  --data-dir data/train/packets `
+  --config config_classification_drone `
+  --learning-mode classification `
+  --malicious-clients client_2 --attack-type byzantine
+```
+
+For manuscript reproduction, SITL dataset collection, Mission Planner telemetry demos, and Docker attack knobs, see **[`README_ACFL.md`](README_ACFL.md)**.
 
 
 ## Running CAE FL (fl-payload)
 
-From **project root**, run the CAE system with working directory set to `fl-payload` (so its relative paths resolve correctly). Use `;` on Windows PowerShell instead of `&&`:
+From **project root**, run the CAE system with working directory set to `fl-payload` (so its relative paths resolve correctly).
+
+**Linux / macOS**
 
 ```bash
-cd fl-payload; python run_fl_cae_system.py --num-rounds 10
+cd fl-payload && python run_fl_cae_system.py --num-rounds 10
+cd fl-payload && python evaluate_cae.py --checkpoint-dir checkpoints \
+  --clean-dir ../data/payload/images/clean \
+  --noisy-dir ../data/payload/images/noise \
+  --num-clients 3 --output-dir evaluation_results
 ```
 
-Evaluate (also from project root, run from inside `fl-payload`):
+**Windows (PowerShell)** — use `;` instead of `&&`:
 
-```bash
+```powershell
+cd fl-payload; python run_fl_cae_system.py --num-rounds 10
 cd fl-payload; python evaluate_cae.py --checkpoint-dir checkpoints --clean-dir ../data/payload/images/clean --noisy-dir ../data/payload/images/noise --num-clients 3 --output-dir evaluation_results
 ```
 

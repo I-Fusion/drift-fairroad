@@ -1,0 +1,23 @@
+# Local envs
+acfl_env/
+fl_env/
+.venv/
+venv/
+
+# Generated SITL / FL artifacts (collect locally — not shipped)
+data/sitl_dataset/
+data/sitl_validate/
+data/sitl_drone_extra/
+evaluation_results/
+results/demo_mission_planner/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Local-only HMI (do not publish)
+acfl/hmi.py
+scripts/acfl_hmi/
