@@ -41,16 +41,9 @@ from typing import Dict, Optional, Tuple
 import numpy as np
 import torch
 
-# Repo root is drift-fairroad after the ACFL deliverable merge (also works when
-# nested under an ACFL tree that still has a drift-fairroad/ subdirectory).
-ACFL_ROOT = os.path.dirname(os.path.abspath(__file__))
-_nested = os.path.join(ACFL_ROOT, "drift-fairroad")
-DRIFT_ROOT = _nested if os.path.isdir(os.path.join(_nested, "fl-time-series")) else ACFL_ROOT
-FL_TS_DIR = os.path.join(DRIFT_ROOT, "fl-time-series")
-
-for path in [ACFL_ROOT, DRIFT_ROOT, FL_TS_DIR]:
-    if path not in sys.path:
-        sys.path.insert(0, path)
+# scripts/ lives under the repo root (flat or nested drift-fairroad checkout).
+import script_paths  # noqa: F401
+from script_paths import ACFL_ROOT, DRIFT_ROOT, FL_TS_DIR
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logger = logging.getLogger("acfl.probes")

@@ -9,16 +9,10 @@ import json
 import os
 import sys
 
-# Deliverable layout: this tree is intended to live at the root of
-# I-Fusion/drift-fairroad (sibling to fl-time-series/ and data/).
-REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
-ACFL_ROOT = REPO_ROOT
-DRIFT_ROOT = REPO_ROOT
-FL_TS_DIR = os.path.join(REPO_ROOT, "fl-time-series")
+import script_paths  # noqa: F401
+from script_paths import ACFL_ROOT, DRIFT_ROOT, FL_TS_DIR
 
-for path in [REPO_ROOT, FL_TS_DIR]:
-    if path not in sys.path:
-        sys.path.insert(0, path)
+REPO_ROOT = ACFL_ROOT
 
 
 def load_acfl_reports(checkpoint_dir: str) -> dict:

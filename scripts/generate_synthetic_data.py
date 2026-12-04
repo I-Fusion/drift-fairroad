@@ -45,9 +45,9 @@ from typing import List, Optional, Tuple
 import numpy as np
 import pandas as pd
 
-ACFL_ROOT = os.path.dirname(os.path.abspath(__file__))
-_nested = os.path.join(ACFL_ROOT, "drift-fairroad")
-DRIFT_ROOT = _nested if os.path.isdir(os.path.join(_nested, "raw_data_processing")) else ACFL_ROOT
+import script_paths  # noqa: F401
+from script_paths import ACFL_ROOT, DRIFT_ROOT
+
 RAW_PROC_DIR = os.path.join(DRIFT_ROOT, "raw_data_processing")
 
 # Continuous feature columns that are jittered; categorical-like columns
