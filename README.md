@@ -8,30 +8,59 @@ This tree also includes **ACFL** (Adversarially-Conditioned Federated Learning):
 
 **Requirements:** Python **3.10** (used in Docker and recommended for local runs).
 
+Until the ACFL PR is merged into `v2`, clone with **`-b acfl-deliverable`**:
+
+```bash
+# Linux / macOS
+git clone -b acfl-deliverable https://github.com/I-Fusion/drift-fairroad.git
+cd drift-fairroad
+```
+
+```powershell
+# Windows PowerShell
+git clone -b acfl-deliverable https://github.com/I-Fusion/drift-fairroad.git
+cd drift-fairroad
+```
+
 ---
 
 ## 🚀 Quick Start
 
+**Linux / macOS** (from project root):
+
 ```bash
-# From project root:
-
-# 1. Set up virtual environment (recommended)
-python -m venv fl_env
-source fl_env/bin/activate  # On Windows: fl_env\Scripts\activate
-
-# 2. Install dependencies
+python3 -m venv fl_env
+source fl_env/bin/activate
 pip install -r requirements.txt
 
-# 3. Place data in data/ (e.g. data/train/packets or data/train/gps-imu)
-
-# 4. Run timeseries FL (classification or regression)
-#    See fl-time-series/README.md; example for GPS/IMU regression:
-python fl-time-series/run_fl_system_time_series.py --data-dir data/train/gps-imu --config config_regression --learning-mode regression
+# Place data in data/ (e.g. data/train/packets or data/train/gps-imu)
+python fl-time-series/run_fl_system_time_series.py \
+  --data-dir data/train/gps-imu \
+  --config config_regression \
+  --learning-mode regression
 ```
+
+**Windows (PowerShell)** (from project root):
+
+```powershell
+python -m venv fl_env
+fl_env\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# Place data in data/ (e.g. data/train/packets or data/train/gps-imu)
+python fl-time-series/run_fl_system_time_series.py `
+  --data-dir data/train/gps-imu `
+  --config config_regression `
+  --learning-mode regression
+```
+
+If PowerShell blocks activation: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 
 For packet classification, use `--config config_classification --learning-mode classification` and a packet data dir. See **fl-time-series/README.md** for full options.
 
 For **ACFL** (TinyPacketCNN + Layers 1–3):
+
+**Linux / macOS**
 
 ```bash
 pip install -r requirements-acfl.txt
@@ -39,6 +68,17 @@ python run_acfl_system.py \
   --data-dir data/train/packets \
   --config config_classification_drone \
   --learning-mode classification \
+  --num-clients 3 --min-clients 2 --max-fl-rounds 12
+```
+
+**Windows (PowerShell)**
+
+```powershell
+pip install -r requirements-acfl.txt
+python run_acfl_system.py `
+  --data-dir data/train/packets `
+  --config config_classification_drone `
+  --learning-mode classification `
   --num-clients 3 --min-clients 2 --max-fl-rounds 12
 ```
 
@@ -97,47 +137,57 @@ drift-fairroad/
 
 ### Method 1: With Virtual Environment (Recommended)
 
+**Linux / macOS**
+
 ```bash
-# Create virtual environment 
-python -m venv fl_env
-
-# Activate virtual environment
-# On macOS/Linux:
+python3 -m venv fl_env
 source fl_env/bin/activate
-# On Windows:
-fl_env\Scripts\activate
-
-# Install dependencies
 pip install -r requirements.txt
-# Optional — ACFL defense + unit tests
-pip install -r requirements-acfl.txt
+pip install -r requirements-acfl.txt   # optional — ACFL + unit tests
+deactivate
+```
 
-# When done, deactivate
+**Windows (PowerShell)**
+
+```powershell
+python -m venv fl_env
+fl_env\Scripts\Activate.ps1
+pip install -r requirements.txt
+pip install -r requirements-acfl.txt   # optional — ACFL + unit tests
 deactivate
 ```
 
 ### Method 2: Global Installation
 
 ```bash
-# Install dependencies globally
+# Linux / macOS
 pip install -r requirements.txt
+# or: pip install torch numpy aiohttp pandas requests matplotlib
+```
 
-# Or manually
-pip install torch numpy aiohttp pandas requests matplotlib
+```powershell
+# Windows PowerShell
+pip install -r requirements.txt
+# or: pip install torch numpy aiohttp pandas requests matplotlib
 ```
 
 ### Docker (optional)
 
-All Docker files are in **`docker/`**. Run from the **project root**:
+All Docker files are in **`docker/`**. Run from the **project root** (Docker Desktop on Windows is fine):
+
+**Linux / macOS**
 
 ```bash
-# Timeseries FL
-docker-compose -f docker/docker-compose.yml up --build
+docker compose -f docker/docker-compose.yml up --build
+docker compose -f docker/docker-compose.cae.yml up --build
+docker compose -f docker/docker-compose.acfl.yml up --build
+```
 
-# CAE FL (image denoising)
-docker-compose -f docker/docker-compose.cae.yml up --build
+**Windows (PowerShell)**
 
-# ACFL packet classification (port 8090)
+```powershell
+docker compose -f docker/docker-compose.yml up --build
+docker compose -f docker/docker-compose.cae.yml up --build
 docker compose -f docker/docker-compose.acfl.yml up --build
 ```
 
@@ -155,6 +205,8 @@ See **`docker/DOCKER.md`** for details (build context, volumes, troubleshooting)
 | `benchmarks/` | Manuscript journal / ablation harnesses |
 | `docker/docker-compose.acfl.yml` | Containerized 3-client demo |
 
+**Linux / macOS**
+
 ```bash
 # Benign drone-profile run
 python run_acfl_system.py \
@@ -171,20 +223,43 @@ python run_acfl_system.py \
   --malicious-clients client_2 --attack-type byzantine
 ```
 
+**Windows (PowerShell)**
+
+```powershell
+python run_acfl_system.py `
+  --data-dir data/train/packets `
+  --config config_classification_drone `
+  --learning-mode classification `
+  --num-clients 3 --min-clients 2 --max-fl-rounds 12
+
+python run_acfl_system.py `
+  --data-dir data/train/packets `
+  --config config_classification_drone `
+  --learning-mode classification `
+  --malicious-clients client_2 --attack-type byzantine
+```
+
 For manuscript reproduction, SITL dataset collection, Mission Planner telemetry demos, and Docker attack knobs, see **[`README_ACFL.md`](README_ACFL.md)**.
 
 
 ## Running CAE FL (fl-payload)
 
-From **project root**, run the CAE system with working directory set to `fl-payload` (so its relative paths resolve correctly). Use `;` on Windows PowerShell instead of `&&`:
+From **project root**, run the CAE system with working directory set to `fl-payload` (so its relative paths resolve correctly).
+
+**Linux / macOS**
 
 ```bash
-cd fl-payload; python run_fl_cae_system.py --num-rounds 10
+cd fl-payload && python run_fl_cae_system.py --num-rounds 10
+cd fl-payload && python evaluate_cae.py --checkpoint-dir checkpoints \
+  --clean-dir ../data/payload/images/clean \
+  --noisy-dir ../data/payload/images/noise \
+  --num-clients 3 --output-dir evaluation_results
 ```
 
-Evaluate (also from project root, run from inside `fl-payload`):
+**Windows (PowerShell)** — use `;` instead of `&&`:
 
-```bash
+```powershell
+cd fl-payload; python run_fl_cae_system.py --num-rounds 10
 cd fl-payload; python evaluate_cae.py --checkpoint-dir checkpoints --clean-dir ../data/payload/images/clean --noisy-dir ../data/payload/images/noise --num-clients 3 --output-dir evaluation_results
 ```
 

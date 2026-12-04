@@ -30,21 +30,16 @@ from typing import Dict, List, Optional, Tuple
 
 from pymavlink import mavutil
 
-
-def _resolve_roots() -> tuple[Path, Path]:
-    """Repo root + simulations/fl-time-series root (flat PR or nested ACFL)."""
-    root = Path(__file__).resolve().parents[1]
-    if (root / "fl-time-series").is_dir():
-        return root, root
-    nested = root / "drift-fairroad"
-    if nested.is_dir():
-        return root, nested
-    return root, root
-
-ACFL_ROOT, DRIFT_ROOT = _resolve_roots()
+ACFL_ROOT = Path(__file__).resolve().parents[1]
 RUNS = ACFL_ROOT / "results" / "demo_mission_planner" / "runs"
 OUT = ACFL_ROOT / "results" / "demo_mission_planner" / "mission_planner"
-MISSION = DRIFT_ROOT / "simulations" / "missions" / "mission_2_wp_23.waypoints"
+MISSION = (
+    ACFL_ROOT
+    / "drift-fairroad"
+    / "simulations"
+    / "missions"
+    / "mission_2_wp_23.waypoints"
+)
 CONTROLLERS = ("fedavg", "acfl")
 SCENES = (
     "scene_c_clean",
@@ -221,6 +216,9 @@ def _load_dual(path: Path, ekf_sysid: int) -> Tuple[List[Row], dict]:
     re_favg = re.compile(r"FEDAVG:(\S+)\s+([0-9.]+)")
     re_acfl = re.compile(r"ACFL:(\S+)\s+([0-9.]+)")
 
+    # Detector STATUSTEXT is often appended at EOF with historical timestamps
+    # (GCS/mavproxy flush). Process in time order so NVFs see live counters.
+    buffered = []
     while True:
         msg = conn.recv_msg()
         if msg is None:
@@ -230,6 +228,11 @@ def _load_dual(path: Path, ekf_sysid: int) -> Tuple[List[Row], dict]:
         ts = getattr(msg, "_timestamp", None)
         if ts is None:
             continue
+        buffered.append(msg)
+    buffered.sort(key=lambda m: float(m._timestamp))
+
+    for msg in buffered:
+        ts = float(msg._timestamp)
         typ = msg.get_type()
         if (
             flight_t0 is None
@@ -237,18 +240,18 @@ def _load_dual(path: Path, ekf_sysid: int) -> Tuple[List[Row], dict]:
             and abs(int(msg.lat)) > 1000
             and int(getattr(msg, "relative_alt", 0) or 0) > 5000
         ):
-            flight_t0 = float(ts)
+            flight_t0 = ts
         if flight_t0 is None:
             continue
-        if float(ts) < flight_t0:
+        if ts < flight_t0:
             continue
-        rel_t = float(ts) - flight_t0
+        rel_t = ts - flight_t0
         boot_ms = int(rel_t * 1000.0) & 0xFFFFFFFF
 
         if typ == "SIM_STATE":
             gpi = _sim_to_gpi(msg, sim_sysid)
             if gpi is not None:
-                rows.append((float(ts), gpi, sim_sysid))
+                rows.append((ts, gpi, sim_sysid))
                 lat_i = int(getattr(msg, "lat_int", 0) or 0)
                 lon_i = int(getattr(msg, "lon_int", 0) or 0)
                 if lat_i == 0 and lon_i == 0:
@@ -262,16 +265,16 @@ def _load_dual(path: Path, ekf_sysid: int) -> Tuple[List[Row], dict]:
                 last_sim = (lat_i / 1e7, lon_i / 1e7)
             raw_sim = _repack(msg, sim_sysid)
             if raw_sim is not None:
-                rows.append((float(ts), raw_sim, sim_sysid))
+                rows.append((ts, raw_sim, sim_sysid))
         else:
             raw = _repack(msg, ekf_sysid)
             if raw is None:
                 continue
-            rows.append((float(ts), raw, ekf_sysid))
+            rows.append((ts, raw, ekf_sysid))
             if typ == "HEARTBEAT":
                 hb_sim = _repack(msg, sim_sysid)
                 if hb_sim is not None:
-                    rows.append((float(ts), hb_sim, sim_sysid))
+                    rows.append((ts, hb_sim, sim_sysid))
             elif typ == "GLOBAL_POSITION_INT" and abs(int(msg.lat)) > 1000:
                 last_ekf = (msg.lat / 1e7, msg.lon / 1e7)
             elif typ == "STATUSTEXT":
@@ -284,13 +287,13 @@ def _load_dual(path: Path, ekf_sysid: int) -> Tuple[List[Row], dict]:
                 # Debounce: STATUSTEXT is emitted every detect loop (~many Hz).
                 # Count at most once per second → ≈ seconds under miss / hold.
                 if "ACTIVE:" in text and "miss" in text.lower():
-                    if float(ts) - last_miss_inc >= 1.0:
+                    if ts - last_miss_inc >= 1.0:
                         miss_cnt += 1
-                        last_miss_inc = float(ts)
+                        last_miss_inc = ts
                 if "ACTIVE:" in text and "HOLD" in text:
-                    if float(ts) - last_hold_inc >= 1.0:
+                    if ts - last_hold_inc >= 1.0:
                         hold_cnt += 1
-                        last_hold_inc = float(ts)
+                        last_hold_inc = ts
                 m = re_favg.search(text)
                 if m:
                     favg_scr = float(m.group(2))
@@ -299,23 +302,23 @@ def _load_dual(path: Path, ekf_sysid: int) -> Tuple[List[Row], dict]:
                     acfl_scr = float(m.group(2))
 
         # ~1 Hz metrics on EKF sysid (HUD / Status / Quick / Tuning)
-        if float(ts) - last_metric_ts >= METRIC_DT_S and last_ekf and last_sim:
+        if ts - last_metric_ts >= METRIC_DT_S and last_ekf and last_sim:
             sep = _haversine_m(last_ekf[0], last_ekf[1], last_sim[0], last_sim[1])
             max_sep = max(max_sep, sep)
-            rows.append((float(ts) + 1e-4, _named_float(ekf_sysid, "EKF_SIM_M", sep, boot_ms), ekf_sysid))
-            rows.append((float(ts) + 2e-4, _named_float(ekf_sysid, "MISS_CNT", float(miss_cnt), boot_ms), ekf_sysid))
-            rows.append((float(ts) + 3e-4, _named_float(ekf_sysid, "HOLD_CNT", float(hold_cnt), boot_ms), ekf_sysid))
-            rows.append((float(ts) + 4e-4, _named_float(ekf_sysid, "DET_CNT", float(det_cnt), boot_ms), ekf_sysid))
-            rows.append((float(ts) + 5e-4, _named_float(ekf_sysid, "FAVG_SCR", favg_scr, boot_ms), ekf_sysid))
-            rows.append((float(ts) + 6e-4, _named_float(ekf_sysid, "ACFL_SCR", acfl_scr, boot_ms), ekf_sysid))
+            rows.append((ts + 1e-4, _named_float(ekf_sysid, "EKF_SIM_M", sep, boot_ms), ekf_sysid))
+            rows.append((ts + 2e-4, _named_float(ekf_sysid, "MISS_CNT", float(miss_cnt), boot_ms), ekf_sysid))
+            rows.append((ts + 3e-4, _named_float(ekf_sysid, "HOLD_CNT", float(hold_cnt), boot_ms), ekf_sysid))
+            rows.append((ts + 4e-4, _named_float(ekf_sysid, "DET_CNT", float(det_cnt), boot_ms), ekf_sysid))
+            rows.append((ts + 5e-4, _named_float(ekf_sysid, "FAVG_SCR", favg_scr, boot_ms), ekf_sysid))
+            rows.append((ts + 6e-4, _named_float(ekf_sysid, "ACFL_SCR", acfl_scr, boot_ms), ekf_sysid))
             rows.append(
                 (
-                    float(ts) + 7e-4,
+                    ts + 7e-4,
                     _named_float(ekf_sysid, "ATK_ON", 1.0 if attack_on else 0.0, boot_ms),
                     ekf_sysid,
                 )
             )
-            last_metric_ts = float(ts)
+            last_metric_ts = ts
 
     metrics_summary.update(
         {

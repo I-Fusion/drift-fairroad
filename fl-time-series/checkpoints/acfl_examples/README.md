@@ -8,6 +8,16 @@ Trained with `config_classification_drone` (TinyPacketCNN, `input_size=5`,
 | `byzantine_seed42_acfl_full.pt` | ACFL (full) | Byzantine | 42 |
 | `byzantine_seed42_fedavg.pt` | FedAvg | Byzantine | 42 |
 
+Used as the default Mission Planner demo detectors when full journal outputs
+are not present under `evaluation_results/`.
+
+Related curated assets (same `checkpoints/` tree):
+
+| Path | Role |
+|------|------|
+| `../acfl_probes_sitl.pt` | Layer‑1 / Layer‑3 probe set |
+| `../acfl_journal_seed42/` | Seed‑42 journal matrix (3 attacks × 5 defenders) |
+
 ```bash
 python -c "
 import sys, torch
