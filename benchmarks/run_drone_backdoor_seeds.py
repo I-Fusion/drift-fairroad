@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """Reproducible seeded evaluation: FedAvg vs ACFL full across attacks and FL seeds."""
+
+import bench_paths  # noqa: F401
+
 import argparse
 import csv
 import json

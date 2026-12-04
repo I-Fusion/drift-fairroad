@@ -27,45 +27,27 @@ from typing import Dict, List, Optional
 
 import requests
 
-# Allow `from run_comprehensive_validation import ...` across this package
-_BENCH_DIR = os.path.dirname(os.path.abspath(__file__))
-if _BENCH_DIR not in sys.path:
-    sys.path.insert(0, _BENCH_DIR)
-
-
-def _resolve_repo_roots(here: str):
-    """Locate repo root from this file (root or benchmarks/)."""
-    start = os.path.dirname(os.path.abspath(here))
-    root = start
-    for _ in range(5):
-        if os.path.isdir(os.path.join(root, "fl-time-series")):
-            return root, root
-        nested = os.path.join(root, "drift-fairroad")
-        if os.path.isdir(os.path.join(nested, "fl-time-series")):
-            return root, nested
-        parent = os.path.dirname(root)
-        if parent == root:
-            break
-        root = parent
-    # Fallback: parent of benchmarks/ if present
-    if os.path.basename(start) == "benchmarks":
-        root = os.path.dirname(start)
-        if os.path.isdir(os.path.join(root, "fl-time-series")):
-            return root, root
-    return start, start
+import bench_paths  # noqa: F401
+from bench_paths import ACFL_ROOT as _ACFL_ROOT_PATH
+from bench_paths import BENCH_DIR as _BENCH_DIR_PATH
+from bench_paths import DRIFT_ROOT as _DRIFT_ROOT_PATH
 
 
 def _resolve_python(repo_root: str) -> str:
     for cand in (
         os.path.join(repo_root, "acfl_env", "bin", "python"),
         os.path.join(repo_root, "fl_env", "bin", "python"),
+        os.path.join(repo_root, "fl_env", "Scripts", "python.exe"),
         sys.executable,
     ):
         if cand == sys.executable or os.path.isfile(cand):
             return cand
     return sys.executable
 
-ACFL_ROOT, DRIFT_ROOT = _resolve_repo_roots(__file__)
+
+_BENCH_DIR = str(_BENCH_DIR_PATH)
+ACFL_ROOT = str(_ACFL_ROOT_PATH)
+DRIFT_ROOT = str(_DRIFT_ROOT_PATH)
 FL_TS_DIR = os.path.join(DRIFT_ROOT, "fl-time-series")
 CHECKPOINT_DIR = os.path.join(FL_TS_DIR, "checkpoints")
 SITL_PKT = os.path.join(DRIFT_ROOT, "data", "sitl_dataset", "fl", "packets")

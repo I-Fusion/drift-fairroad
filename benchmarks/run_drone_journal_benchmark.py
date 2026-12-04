@@ -11,6 +11,9 @@ Outputs:
   - evaluation_results/acfl_tuning/drone_journal_benchmark.json
   - evaluation_results/acfl_tuning/drone_journal_benchmark_summary.json
 """
+
+import bench_paths  # noqa: F401
+
 import argparse
 import csv
 import json

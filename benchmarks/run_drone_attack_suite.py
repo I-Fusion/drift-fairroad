@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """Priority 3: drone-profile attack suite — FedAvg vs ACFL default across attacks."""
+
+import bench_paths  # noqa: F401
+
 import argparse
 import csv
 import json

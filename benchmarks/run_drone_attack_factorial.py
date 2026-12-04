@@ -14,6 +14,8 @@ Usage:
 """
 from __future__ import annotations
 
+import bench_paths  # noqa: F401
+
 import argparse
 import csv
 import json

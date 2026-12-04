@@ -24,15 +24,14 @@ import csv
 import json
 import statistics
 import subprocess
-import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
-ACFL_ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ACFL_ROOT))
+import bench_paths  # noqa: F401
+from bench_paths import ACFL_ROOT
 
-from acfl.experiment_seeds import JOURNAL_SEEDS, seeds_csv  # noqa: E402
-from run_comprehensive_validation import (  # noqa: E402
+from acfl.experiment_seeds import JOURNAL_SEEDS, seeds_csv
+from run_comprehensive_validation import (
     CHECKPOINT_DIR,
     OUT_ROOT,
     PYTHON,

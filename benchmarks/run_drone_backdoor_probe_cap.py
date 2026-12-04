@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """Compare ACFL backdoor: legacy min-blend vs probe-aware soft cap (3 seeds)."""
+
+import bench_paths  # noqa: F401
+
 import argparse
 import csv
 import json

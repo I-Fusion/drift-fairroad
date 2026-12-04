@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """Drone-profile layer ablation: FedAvg vs full ACFL vs L1-only vs L2-only."""
+
+import bench_paths  # noqa: F401
+
 import argparse
 import csv
 import json
