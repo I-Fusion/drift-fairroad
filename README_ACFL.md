@@ -268,6 +268,9 @@ Outputs:
 
 ## Mission Planner demos (FedAvg vs ACFL)
 
+**Recorded video demos** (FedAvg vs ACFL scenes):  
+[Google Drive — video demos](https://drive.google.com/drive/folders/12X_TecYLx8bBudwaCQdwtISi953Y6hMz?usp=drive_link)
+
 Fly separate controller logs per scene so Mission Planner can show **EKF
 (sysid 1/2/3)** vs **SIM truth (sysid 11/12/13)**. Generated packs land under
 `results/demo_mission_planner/` (gitignored — regenerate locally).
