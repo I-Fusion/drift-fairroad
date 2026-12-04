@@ -1,13 +1,6 @@
 """Tests for FL attack simulators."""
-import os
-import sys
-
 import torch
 import pytest
-
-ACFL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ACFL_ROOT)
-sys.path.insert(0, os.path.join(ACFL_ROOT, "drift-fairroad", "fl-time-series"))
 
 from acfl.attacks import AttackType, ClientAttackSimulator
 from models.tiny_packet_cnn import TinyPacketCNN

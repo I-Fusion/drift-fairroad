@@ -1,19 +1,27 @@
 """Tests for backdoor trigger probe evaluation."""
-import os
-import sys
-
 import numpy as np
 import torch
 import pytest
 
-ACFL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FL_TS_DIR = os.path.join(ACFL_ROOT, "drift-fairroad", "fl-time-series")
-sys.path.insert(0, ACFL_ROOT)
-sys.path.insert(0, FL_TS_DIR)
+import os
 
 from acfl.backdoor_data import stamp_backdoor_trigger
 from acfl.backdoor_eval import evaluate_backdoor_trigger
 from models.tiny_packet_cnn import TinyPacketCNN
+
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FL_TS_DIR = next(
+    (
+        p
+        for p in (
+            os.path.join(_ROOT, "fl-time-series"),
+            os.path.join(_ROOT, "drift-fairroad", "fl-time-series"),
+        )
+        if os.path.isdir(p)
+    ),
+    None,
+)
+assert FL_TS_DIR, "fl-time-series directory not found"
 
 
 @pytest.fixture
