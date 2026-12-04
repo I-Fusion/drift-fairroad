@@ -1,0 +1,2 @@
+# Keep shell scripts LF so shebangs/set -o work on Windows checkouts
+*.sh text eol=lf
