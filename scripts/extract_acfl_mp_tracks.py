@@ -36,8 +36,6 @@ SCENES = (
     "scene_c_clean",
     "scene_a_gps_spoof",
     "scene_b_waypoint_collude",
-    "scene_d_fleet_collapse",
-    "scene_e_reference_uav",
 )
 COLORS = {"uav_0": "#d62728", "uav_1": "#1f77b4", "uav_2": "#2ca02c"}
 DT_S = 0.2

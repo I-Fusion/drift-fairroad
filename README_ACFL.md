@@ -324,8 +324,6 @@ map setup) so miss→break vs recover-on-detect is obvious:
 1. `scene_c_clean` — baseline; EKF ≈ SIM
 2. `scene_a_gps_spoof` — multi-wave GPS
 3. `scene_b_waypoint_collude` — waypoint + GPS
-4. `scene_d_fleet_collapse` — all-3 spoof
-5. `scene_e_reference_uav` — 2-of-3 spoof; clean craft stays locked
 
 Packed files live at:
 

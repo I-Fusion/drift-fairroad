@@ -36,8 +36,6 @@ SCENES = (
     "scene_c_clean",
     "scene_a_gps_spoof",
     "scene_b_waypoint_collude",
-    "scene_d_fleet_collapse",
-    "scene_e_reference_uav",
 )
 CONTROLLERS = ("fedavg", "acfl")
 
@@ -185,9 +183,7 @@ python3 scripts/pack_acfl_mp_demo.py
 1. Clean: `mission_planner/scene_c_clean/{{fedavg,acfl}}/multivehicle_sync.tlog`
 2. Multi-wave GPS: `.../scene_a_gps_spoof/{{fedavg,acfl}}/...`
 3. Waypoint + GPS: `.../scene_b_waypoint_collude/{{fedavg,acfl}}/...`
-4. **Fleet collapse** (all-3 spoof): `.../scene_d_fleet_collapse/{{fedavg,acfl}}/...`
-5. **Reference UAV** (2-of-3 spoof, clean craft stays locked): `.../scene_e_reference_uav/{{fedavg,acfl}}/...`
-6. End card figures in `captions/`
+4. End card figures in `captions/`
 
 ### Map legend
 
@@ -244,9 +240,7 @@ Under GPS spoof, FedAvg miss → EKF (1) slides off SIM (11). ACFL hold → spoo
 | 1 | `mission_planner/scene_c_clean/acfl/multivehicle_sync.tlog` | Clean 3-UAV; EKF≈SIM |
 | 2a/2b | `.../scene_a_gps_spoof/{{fedavg,acfl}}/...` | Multi-wave GPS; miss→BREAK vs recover |
 | 3a/3b | `.../scene_b_waypoint_collude/{{fedavg,acfl}}/...` | WP + GPS; miss vs restore |
-| 4a/4b | `.../scene_d_fleet_collapse/{{fedavg,acfl}}/...` | All-3 spoof; fleet collapse vs recover-all |
-| 5a/5b | `.../scene_e_reference_uav/{{fedavg,acfl}}/...` | 2-of-3 spoof; clean UAV stays EKF≈SIM |
-| 6 | `captions/fig_*.png` | Locked metrics (GS L3 {gs['fedavg_layer3_auroc']}→{gs['acfl_layer3_auroc']}) |
+| 4 | `captions/fig_*.png` | Locked metrics (GS L3 {gs['fedavg_layer3_auroc']}→{gs['acfl_layer3_auroc']}) |
 
 ## Last run outcomes
 

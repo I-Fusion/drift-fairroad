@@ -45,8 +45,6 @@ SCENES = (
     "scene_c_clean",
     "scene_a_gps_spoof",
     "scene_b_waypoint_collude",
-    "scene_d_fleet_collapse",
-    "scene_e_reference_uav",
 )
 
 Row = Tuple[float, bytes, int]  # ts, buf, sysid

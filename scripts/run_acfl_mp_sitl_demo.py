@@ -163,54 +163,6 @@ SCENES = {
         "fedavg_max_wall_s": 320.0,
         "post_recover_tail_s": 25.0,
     },
-    # Hero cut: entire fleet spoofed at once — FedAvg collapse vs ACFL fleet recover.
-    "scene_d_fleet_collapse": {
-        "title": "Fleet-wide GPS spoof — collapse vs ACFL recover-all",
-        "waves": [
-            {
-                "t_s": 20.0,
-                "uavs": [0, 1, 2],
-                "attack": "gps",
-                "probe": "gnss_spoofing",
-                "soak_s": 8.0,
-                "label": "wave1_gps_all",
-            },
-        ],
-        "gps_duration_s": 360.0,
-        "gps_drift_per_step": 0.0016,  # ~ steeper slide for a dramatic map split
-        "min_duration_s": 100.0,
-        "max_wall_s": 200.0,
-        "fedavg_max_wall_s": 280.0,
-        "post_recover_tail_s": 30.0,
-    },
-    # Clean UAV stays locked as a visual reference while two craft are spoofed.
-    "scene_e_reference_uav": {
-        "title": "2-of-3 GPS spoof — clean reference vs attacked drift",
-        "waves": [
-            {
-                "t_s": 18.0,
-                "uavs": [0, 1],
-                "attack": "gps",
-                "probe": "gnss_spoofing",
-                "soak_s": 8.0,
-                "label": "wave1_gps_uav0_uav1",
-            },
-            {
-                "t_s": 70.0,
-                "uavs": [0, 1],
-                "attack": "gps",
-                "probe": "gnss_spoofing",
-                "soak_s": 8.0,
-                "label": "wave2_gps_uav0_uav1",
-            },
-        ],
-        "gps_duration_s": 320.0,
-        "gps_drift_per_step": 0.0014,
-        "min_duration_s": 130.0,
-        "max_wall_s": 220.0,
-        "fedavg_max_wall_s": 280.0,
-        "post_recover_tail_s": 25.0,
-    },
 }
 
 CONTROLLERS = ("fedavg", "acfl")
@@ -907,8 +859,6 @@ def main() -> None:
         "scene_c_clean",
         "scene_a_gps_spoof",
         "scene_b_waypoint_collude",
-        "scene_d_fleet_collapse",
-        "scene_e_reference_uav",
     ]
     scenes = order if args.scene == "all" else [args.scene]
     controllers = list(CONTROLLERS) if args.controller == "both" else [args.controller]
