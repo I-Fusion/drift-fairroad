@@ -16,13 +16,10 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-if [[ -x "${REPO_ROOT}/acfl_env/bin/python" ]]; then
-  PYTHON="${REPO_ROOT}/acfl_env/bin/python"
-elif [[ -x "${REPO_ROOT}/fl_env/bin/python" ]]; then
-  PYTHON="${REPO_ROOT}/fl_env/bin/python"
-else
-  PYTHON="${PYTHON:-python3}"
-fi
+# shellcheck source=resolve_python.sh
+source "${REPO_ROOT}/scripts/resolve_python.sh"
+PYTHON="$(resolve_project_python "${REPO_ROOT}")"
+preflight_python "${PYTHON}"
 COLLECT="${REPO_ROOT}/simulations/collect_dataset.py"
 GEN="${REPO_ROOT}/simulations/scripts/generate_missions.py"
 

@@ -27,8 +27,8 @@ set -euo pipefail
 # Resolve paths
 # ---------------------------------------------------------------------------
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# ACFL project root is two levels up: simulations/ -> drift-fairroad/ -> ACFL/
-ACFL_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+# Repo root is one level up from simulations/ (flat drift-fairroad checkout).
+ACFL_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 ARDUPILOT_DIR="${ARDUPILOT_DIR:-$HOME/ardupilot}"
 VENV_DIR="${VENV_DIR:-$ACFL_ROOT/acfl_env}"

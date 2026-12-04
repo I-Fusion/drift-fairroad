@@ -121,9 +121,17 @@ def launch_drone(sc: Dict, args) -> subprocess.Popen:
         cmd += ["--seed", str(args.seed + sc["instance"])]
     if getattr(args, "attack_delay", None) is not None:
         cmd += ["--attack-delay", str(args.attack_delay)]
-    log = open(os.path.join(run_dir, "drone.log"), "w")
-    print(f"[launch] {sc['drone']} instance={sc['instance']} attack={sc['attack']} wind={sc['wind']}")
-    return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+    log = open(os.path.join(run_dir, "drone.log"), "w", buffering=1)
+    print(
+        f"[launch] {sc['drone']} instance={sc['instance']} "
+        f"attack={sc['attack']} wind={sc['wind']}",
+        flush=True,
+    )
+    # File-redirected Python is block-buffered by default, which makes long
+    # SITL runs look "stuck" (drone.log stays empty until exit).
+    env = os.environ.copy()
+    env["PYTHONUNBUFFERED"] = "1"
+    return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env)
 
 
 def run_batches(scenarios: List[Dict], args):
